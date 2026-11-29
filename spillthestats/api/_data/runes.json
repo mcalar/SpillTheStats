@@ -1,0 +1,312 @@
+{
+  "8005": {
+    "id": 8005,
+    "name": "Press the Attack",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png"
+  },
+  "8008": {
+    "id": 8008,
+    "name": "Lethal Tempo",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png"
+  },
+  "8009": {
+    "id": 8009,
+    "name": "Presence of Mind",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/PresenceOfMind/PresenceOfMind.png"
+  },
+  "8010": {
+    "id": 8010,
+    "name": "Conqueror",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/Conqueror/Conqueror.png"
+  },
+  "8014": {
+    "id": 8014,
+    "name": "Coup de Grace",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/CoupDeGrace/CoupDeGrace.png"
+  },
+  "8017": {
+    "id": 8017,
+    "name": "Cut Down",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/CutDown/CutDown.png"
+  },
+  "8021": {
+    "id": 8021,
+    "name": "Fleet Footwork",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png"
+  },
+  "8105": {
+    "id": 8105,
+    "name": "Relentless Hunter",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/RelentlessHunter/RelentlessHunter.png"
+  },
+  "8106": {
+    "id": 8106,
+    "name": "Ultimate Hunter",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/UltimateHunter/UltimateHunter.png"
+  },
+  "8112": {
+    "id": 8112,
+    "name": "Electrocute",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/Electrocute/Electrocute.png"
+  },
+  "8126": {
+    "id": 8126,
+    "name": "Cheap Shot",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/CheapShot/CheapShot.png"
+  },
+  "8128": {
+    "id": 8128,
+    "name": "Dark Harvest",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png"
+  },
+  "8135": {
+    "id": 8135,
+    "name": "Treasure Hunter",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/TreasureHunter/TreasureHunter.png"
+  },
+  "8137": {
+    "id": 8137,
+    "name": "Sixth Sense",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/SixthSense/SixthSense.png"
+  },
+  "8139": {
+    "id": 8139,
+    "name": "Taste of Blood",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/TasteOfBlood/GreenTerror_TasteOfBlood.png"
+  },
+  "8140": {
+    "id": 8140,
+    "name": "Grisly Mementos",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/GrislyMementos/GrislyMementos.png"
+  },
+  "8141": {
+    "id": 8141,
+    "name": "Deep Ward",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/DeepWard/DeepWard.png"
+  },
+  "8143": {
+    "id": 8143,
+    "name": "Sudden Impact",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/SuddenImpact/SuddenImpact.png"
+  },
+  "8210": {
+    "id": 8210,
+    "name": "Transcendence",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Transcendence/Transcendence.png"
+  },
+  "8214": {
+    "id": 8214,
+    "name": "Summon Aery",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/SummonAery/SummonAery.png"
+  },
+  "8224": {
+    "id": 8224,
+    "name": "Axiom Arcanist",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/NullifyingOrb/Axiom_Arcanist.png"
+  },
+  "8226": {
+    "id": 8226,
+    "name": "Manaflow Band",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/ManaflowBand/ManaflowBand.png"
+  },
+  "8229": {
+    "id": 8229,
+    "name": "Arcane Comet",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png"
+  },
+  "8230": {
+    "id": 8230,
+    "name": "Stormraider's Surge",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png"
+  },
+  "8232": {
+    "id": 8232,
+    "name": "Waterwalking",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Waterwalking/Waterwalking.png"
+  },
+  "8233": {
+    "id": 8233,
+    "name": "Absolute Focus",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/AbsoluteFocus/AbsoluteFocus.png"
+  },
+  "8234": {
+    "id": 8234,
+    "name": "Celerity",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Celerity/CelerityTemp.png"
+  },
+  "8236": {
+    "id": 8236,
+    "name": "Gathering Storm",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/GatheringStorm/GatheringStorm.png"
+  },
+  "8237": {
+    "id": 8237,
+    "name": "Scorch",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Scorch/Scorch.png"
+  },
+  "8242": {
+    "id": 8242,
+    "name": "Unflinching",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Unflinching/Unflinching.png"
+  },
+  "8275": {
+    "id": 8275,
+    "name": "Nimbus Cloak",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/NimbusCloak/6361.png"
+  },
+  "8299": {
+    "id": 8299,
+    "name": "Last Stand",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/LastStand/LastStand.png"
+  },
+  "8304": {
+    "id": 8304,
+    "name": "Magical Footwear",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/MagicalFootwear/MagicalFootwear.png"
+  },
+  "8306": {
+    "id": 8306,
+    "name": "Hextech Flashtraption",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/HextechFlashtraption/HextechFlashtraption.png"
+  },
+  "8313": {
+    "id": 8313,
+    "name": "Triple Tonic",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/PerfectTiming/AlchemistCabinet.png"
+  },
+  "8316": {
+    "id": 8316,
+    "name": "Jack Of All Trades",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/JackOfAllTrades/JackofAllTrades2.png"
+  },
+  "8321": {
+    "id": 8321,
+    "name": "Cash Back",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/CashBack/CashBack2.png"
+  },
+  "8345": {
+    "id": 8345,
+    "name": "Biscuit Delivery",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/BiscuitDelivery/BiscuitDelivery.png"
+  },
+  "8347": {
+    "id": 8347,
+    "name": "Cosmic Insight",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/CosmicInsight/CosmicInsight.png"
+  },
+  "8351": {
+    "id": 8351,
+    "name": "Glacial Augment",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/GlacialAugment/GlacialAugment.png"
+  },
+  "8352": {
+    "id": 8352,
+    "name": "Time Warp Tonic",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/TimeWarpTonic/TimeWarpTonic.png"
+  },
+  "8360": {
+    "id": 8360,
+    "name": "Unsealed Spellbook",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/UnsealedSpellbook/UnsealedSpellbook.png"
+  },
+  "8369": {
+    "id": 8369,
+    "name": "First Strike",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/FirstStrike/FirstStrike.png"
+  },
+  "8401": {
+    "id": 8401,
+    "name": "Shield Bash",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/MirrorShell/MirrorShell.png"
+  },
+  "8410": {
+    "id": 8410,
+    "name": "Approach Velocity",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/ApproachVelocity/ApproachVelocity.png"
+  },
+  "8429": {
+    "id": 8429,
+    "name": "Conditioning",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Conditioning/Conditioning.png"
+  },
+  "8437": {
+    "id": 8437,
+    "name": "Grasp of the Undying",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png"
+  },
+  "8439": {
+    "id": 8439,
+    "name": "Aftershock",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png"
+  },
+  "8444": {
+    "id": 8444,
+    "name": "Second Wind",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/SecondWind/SecondWind.png"
+  },
+  "8446": {
+    "id": 8446,
+    "name": "Demolish",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Demolish/Demolish.png"
+  },
+  "8451": {
+    "id": 8451,
+    "name": "Overgrowth",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Overgrowth/Overgrowth.png"
+  },
+  "8453": {
+    "id": 8453,
+    "name": "Revitalize",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Revitalize/Revitalize.png"
+  },
+  "8463": {
+    "id": 8463,
+    "name": "Font of Life",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/FontOfLife/FontOfLife.png"
+  },
+  "8465": {
+    "id": 8465,
+    "name": "Guardian",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Guardian/Guardian.png"
+  },
+  "8473": {
+    "id": 8473,
+    "name": "Bone Plating",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/BonePlating/BonePlating.png"
+  },
+  "8992": {
+    "id": 8992,
+    "name": "Deathfire Touch",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png"
+  },
+  "9101": {
+    "id": 9101,
+    "name": "Absorb Life",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/AbsorbLife/AbsorbLife.png"
+  },
+  "9103": {
+    "id": 9103,
+    "name": "Legend: Bloodline",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendBloodline/LegendBloodline.png"
+  },
+  "9104": {
+    "id": 9104,
+    "name": "Legend: Alacrity",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendAlacrity/LegendAlacrity.png"
+  },
+  "9105": {
+    "id": 9105,
+    "name": "Legend: Haste",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendHaste/LegendHaste.png"
+  },
+  "9111": {
+    "id": 9111,
+    "name": "Triumph",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/Triumph.png"
+  },
+  "9923": {
+    "id": 9923,
+    "name": "Hail of Blades",
+    "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png"
+  }
+}
