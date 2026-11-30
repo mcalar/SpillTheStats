@@ -1,9 +1,4 @@
 {
-  "functions": {
-    "api/analysis.ts": {
-      "maxDuration": 30
-    }
-  },
   "rewrites": [
     {
       "source": "/((?!api/).*)",
