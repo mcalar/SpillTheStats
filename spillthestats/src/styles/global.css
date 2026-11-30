@@ -604,6 +604,48 @@ label {
   min-width: 0;
 }
 
+.profile-riot-id-trigger,
+.profile-riot-id-controls > .btn {
+  min-height: 44px;
+}
+
+.profile-riot-id-trigger {
+  margin-top: var(--space-2);
+}
+
+.profile-riot-id-form {
+  width: min(100%, 36rem);
+  margin-top: var(--space-3);
+}
+
+.profile-riot-id-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.profile-riot-id-controls .form-control {
+  flex: 1 1 12rem;
+  min-height: 44px;
+}
+
+.profile-riot-id-message {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.profile-riot-id-message[role="alert"] {
+  color: var(--color-danger);
+}
+
+.profile-recalculate {
+  display: block;
+  min-height: 44px;
+  margin: var(--space-3) auto 0;
+  padding-inline: var(--space-6);
+}
+
 .profile-name {
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1.1;
@@ -614,7 +656,8 @@ label {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-left: auto;
+  max-width: 100%;
+  margin-top: var(--space-4);
 }
 
 .profile-tag {

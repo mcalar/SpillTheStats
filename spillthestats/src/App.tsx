@@ -18,6 +18,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accessibilityState, setAccessibilityState] = useState<PanelState>('minimized');
   const [profileAnalysisComplete, setProfileAnalysisComplete] = useState(false);
+  const [riotId, setRiotId] = useState('MANOLITO777#LAN');
   const { isBionicActive } = useBionicText();
 
   const toggleAccessibility = () => {
@@ -163,6 +164,11 @@ export default function App() {
               <ProfilePage
                 analysisComplete={profileAnalysisComplete}
                 onAnalysisComplete={setProfileAnalysisComplete}
+                riotId={riotId}
+                onRiotIdChange={(nextRiotId) => {
+                  setRiotId(nextRiotId);
+                  setProfileAnalysisComplete(false);
+                }}
               />
             }
           />
