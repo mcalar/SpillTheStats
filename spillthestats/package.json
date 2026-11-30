@@ -9,6 +9,7 @@
     "build:data": "tsx scripts/build-static-data.ts",
     "prebuild": "npm run build:data",
     "test:backend": "tsx --test api/_lib/*.test.ts",
+    "test:frontend": "tsx --test tests/*.test.ts",
     "lint": "oxlint",
     "preview": "vite preview"
   },

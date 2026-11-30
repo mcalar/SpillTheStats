@@ -1,27 +1,55 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { BionicText } from "../components/BionicText";
 import { useBionicText } from "../hooks/useBionicText";
 import manolitoProfileImage from "../assets/manolito-pfp.jpg";
 import { champions } from "../data/champions";
+import { normalizeRiotId } from "../utils/riotId";
 
 const profileTags = ["Alto Daño", "Bajo Control", "Baja Visión"];
 
 interface ProfilePageProps {
   analysisComplete: boolean;
   onAnalysisComplete: (complete: boolean) => void;
+  riotId: string;
+  onRiotIdChange: (riotId: string) => void;
 }
 
 export default function ProfilePage({
   analysisComplete,
   onAnalysisComplete,
+  riotId,
+  onRiotIdChange,
 }: ProfilePageProps) {
   const { isBionicActive } = useBionicText();
   const navigate = useNavigate();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isEditingRiotId, setIsEditingRiotId] = useState(false);
+  const [riotIdDraft, setRiotIdDraft] = useState(riotId);
+  const [riotIdError, setRiotIdError] = useState("");
   const [hoveredChampion, setHoveredChampion] = useState<string | null>(null);
   const [focusedChampion, setFocusedChampion] = useState<string | null>(null);
   const activeChampion = hoveredChampion ?? focusedChampion;
+
+  const saveRiotId = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const normalizedRiotId = normalizeRiotId(riotIdDraft);
+    if (!normalizedRiotId) {
+      setRiotIdError("Ingresa un Riot ID válido en el formato Nombre#ETIQUETA.");
+      return;
+    }
+
+    onRiotIdChange(normalizedRiotId);
+    setRiotIdDraft(normalizedRiotId);
+    setRiotIdError("");
+    setIsEditingRiotId(false);
+  };
+
+  const cancelRiotIdEdit = () => {
+    setRiotIdDraft(riotId);
+    setRiotIdError("");
+    setIsEditingRiotId(false);
+  };
 
   useEffect(() => {
     if (!isAnalyzing) return;
@@ -73,20 +101,74 @@ export default function ProfilePage({
               <BionicText isActive={isBionicActive} text="ManolitoGamer" />
             </h1>
             <p className="text-sm profile-muted mb-0">
-              <BionicText isActive={isBionicActive} text="MANOLITO777#LAN" />
+              <BionicText isActive={isBionicActive} text={riotId} />
             </p>
-          </div>
 
-          {analysisComplete && (
-            <div className="profile-tags" aria-label="Etiquetas del perfil">
-              {profileTags.map((tag) => (
-                <span className="profile-tag" key={tag}>
-                  <BionicText isActive={isBionicActive} text={tag} />
-                </span>
-              ))}
-            </div>
-          )}
+            {isEditingRiotId ? (
+              <form className="profile-riot-id-form" onSubmit={saveRiotId} noValidate>
+                <label className="form-label mb-1" htmlFor="profile-riot-id">
+                  <BionicText isActive={isBionicActive} text="Riot ID" />
+                </label>
+                <div className="profile-riot-id-controls">
+                  <input
+                    className="form-control"
+                    id="profile-riot-id"
+                    name="riotId"
+                    type="text"
+                    autoComplete="off"
+                    maxLength={22}
+                    value={riotIdDraft}
+                    aria-invalid={riotIdError ? true : undefined}
+                    aria-describedby={riotIdError ? "profile-riot-id-error" : "profile-riot-id-hint"}
+                    onChange={(event) => {
+                      setRiotIdDraft(event.target.value);
+                      setRiotIdError("");
+                    }}
+                  />
+                  <button className="btn btn-primary" type="submit">
+                    <BionicText isActive={isBionicActive} text="Guardar" />
+                  </button>
+                  <button className="btn btn-outline-secondary" type="button" onClick={cancelRiotIdEdit}>
+                    <BionicText isActive={isBionicActive} text="Cancelar" />
+                  </button>
+                </div>
+                {riotIdError ? (
+                  <p className="profile-riot-id-message" id="profile-riot-id-error" role="alert">
+                    <BionicText isActive={isBionicActive} text={riotIdError} />
+                  </p>
+                ) : (
+                  <p className="profile-riot-id-message" id="profile-riot-id-hint">
+                    <BionicText
+                      isActive={isBionicActive}
+                      text="Nombre de 1 a 16 caracteres y etiqueta de 1 a 5 caracteres."
+                    />
+                  </p>
+                )}
+              </form>
+            ) : (
+              <button
+                className="btn btn-primary profile-riot-id-trigger"
+                type="button"
+                onClick={() => {
+                  setRiotIdDraft(riotId);
+                  setIsEditingRiotId(true);
+                }}
+              >
+                <BionicText isActive={isBionicActive} text="Cambiar Riot ID" />
+              </button>
+            )}
+          </div>
         </div>
+
+        {analysisComplete && (
+          <div className="profile-tags" aria-label="Etiquetas del perfil">
+            {profileTags.map((tag) => (
+              <span className="profile-tag" key={tag}>
+                <BionicText isActive={isBionicActive} text={tag} />
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       {analysisComplete ? (
@@ -152,6 +234,13 @@ export default function ProfilePage({
           <p className="profile-analysis-complete" role="status">
             <BionicText isActive={isBionicActive} text="Análisis completado." />
           </p>
+          <button
+            className="btn btn-primary rounded-pill profile-recalculate"
+            type="button"
+            onClick={() => setIsAnalyzing(true)}
+          >
+            <BionicText isActive={isBionicActive} text="Recalcular recomendaciones" />
+          </button>
         </>
       ) : (
         <section className="card profile-analysis-action">
