@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BionicText } from "../components/BionicText";
 import { useBionicText } from "../hooks/useBionicText";
 import manolitoProfileImage from "../assets/manolito-pfp.jpg";
 import { champions } from "../data/champions";
+import { parseRiotId } from "../../shared/riotId";
 
 const profileTags = ["Alto Daño", "Bajo Control", "Baja Visión"];
 
@@ -18,6 +19,12 @@ export default function ProfilePage({
 }: ProfilePageProps) {
   const { isBionicActive } = useBionicText();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const riotId = parseRiotId(searchParams.get("riotId") ?? "");
+  const profileName = riotId?.gameName ?? "ManolitoGamer";
+  const profileRiotId = riotId
+    ? `${riotId.gameName}#${riotId.tagLine}`
+    : "MANOLITO777#LAN";
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hoveredChampion, setHoveredChampion] = useState<string | null>(null);
   const [focusedChampion, setFocusedChampion] = useState<string | null>(null);
@@ -65,15 +72,15 @@ export default function ProfilePage({
           <img
             src={manolitoProfileImage}
             className="profile-avatar flex-shrink-0"
-            alt="Foto de perfil de ManolitoGamer"
+            alt=""
           />
 
           <div className="profile-info">
             <h1 className="profile-name mb-1">
-              <BionicText isActive={isBionicActive} text="ManolitoGamer" />
+              <BionicText isActive={isBionicActive} text={profileName} />
             </h1>
             <p className="text-sm profile-muted mb-0">
-              <BionicText isActive={isBionicActive} text="MANOLITO777#LAN" />
+              <BionicText isActive={isBionicActive} text={profileRiotId} />
             </p>
           </div>
 
