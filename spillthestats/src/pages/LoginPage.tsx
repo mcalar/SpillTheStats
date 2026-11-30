@@ -1,38 +1,27 @@
-// src/pages/LoginPage.tsx
-import { Link, useNavigate } from 'react-router-dom';
-import React, { useState } from 'react';
+import React, { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BionicText } from '../components/BionicText';
 import { UiIcon } from '../components/UiIcon';
 import { useBionicText } from '../hooks/useBionicText';
+import { parseRiotId } from '../../shared/riotId';
 
-interface LoginPageProps {
-  mode?: 'login' | 'signup';
-}
-
-const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
+const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  const [riotId, setRiotId] = useState('');
+  const [error, setError] = useState('');
   const { isBionicActive } = useBionicText();
-  const isSignup = mode === 'signup';
 
-  const handleConnectRiot = async () => {
-    setLoading(true);
-    try {
-      // TODO: Integrate with Riot Games OAuth2 authorization flow.
-      // Redirect the user to Riot's authorization endpoint so they can
-      // log in with their Riot account and grant SpillTheStats access.
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      window.alert(
-        isSignup
-          ? 'Cuenta de Riot creada con éxito'
-          : 'Cuenta de Riot conectada con éxito',
-      );
-      navigate('/profile');
-    } catch {
-      window.alert('No se pudo conectar la cuenta de Riot. Inténtalo de nuevo.');
-    } finally {
-      setLoading(false);
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsedRiotId = parseRiotId(riotId);
+
+    if (!parsedRiotId) {
+      setError('Ingresa un Riot ID válido con el formato Nombre#TAG.');
+      return;
     }
+
+    const normalizedRiotId = `${parsedRiotId.gameName}#${parsedRiotId.tagLine}`;
+    navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`);
   };
 
   return (
@@ -40,7 +29,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
       <div className="mx-auto login-card-container">
         <div className="card shadow-lg login-card">
           <div className="card-body p-4 p-md-5">
-            <div className="text-center mb-5">
+            <div className="text-center mb-4">
               <span
                 className="d-inline-flex align-items-center justify-content-center"
                 style={{
@@ -54,70 +43,67 @@ const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
               >
                 <UiIcon name="user" size={28} />
               </span>
-              <h2 className="h3 h-md-2 fw-bold mt-4 mb-2 text-display">
-                <BionicText
-                  isActive={isBionicActive}
-                  text={isSignup ? 'Crea una cuenta con Riot' : 'Inicia sesión con Riot'}
-                />
-              </h2>
+              <h1 className="h3 h-md-2 fw-bold mt-4 mb-2 text-display">
+                <BionicText isActive={isBionicActive} text="Consulta tu perfil de Riot" />
+              </h1>
               <p className="text-sm text-muted mb-0">
                 <BionicText
                   isActive={isBionicActive}
-                  text={
-                    isSignup
-                      ? 'Crea tu cuenta conectando tu cuenta de Riot para acceder a tus estadísticas de League of Legends LAN y obtener recomendaciones personalizadas.'
-                      : 'Conecta tu cuenta de Riot para acceder a tus estadísticas de League of Legends LAN y obtener recomendaciones personalizadas.'
-                  }
+                  text="Escribe tu Riot ID para continuar a tu perfil. No necesitas iniciar sesión."
                 />
               </p>
             </div>
 
-            <div className="d-grid gap-3 mb-2">
-              <button
-                type="button"
-                className="btn btn-primary btn-lg rounded-pill d-flex align-items-center justify-content-center gap-2"
-                disabled={loading}
-                onClick={handleConnectRiot}
-                aria-label={isSignup ? 'Crear cuenta con Riot' : 'Conectar Riot Account'}
-              >
-                <span
-                  className="d-flex align-items-center justify-content-center"
-                  style={{ width: '20px', height: '20px' }}
-                  aria-hidden="true"
-                >
-                  <UiIcon name="user" size={18} />
-                </span>
-                <BionicText
-                  isActive={isBionicActive}
-                  text={
-                    loading
-                      ? 'Conectando…'
-                      : isSignup
-                        ? 'Crear cuenta con Riot'
-                        : 'Conectar Riot Account'
-                  }
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="mb-3">
+                <label htmlFor="riot-id" className="form-label fw-bold">
+                  <BionicText isActive={isBionicActive} text="Riot ID" />
+                </label>
+                <input
+                  id="riot-id"
+                  name="riotId"
+                  type="text"
+                  className="form-control"
+                  required
+                  value={riotId}
+                  onChange={(event) => {
+                    setRiotId(event.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Nombre#TAG"
+                  autoComplete="off"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'riot-id-help riot-id-error' : 'riot-id-help'}
                 />
-              </button>
-            </div>
-
-            <div className="mt-1 text-center">
-              <p className="text-sm text-muted mb-0">
-                <BionicText
-                  isActive={isBionicActive}
-                  text={isSignup ? '¿Ya tienes una cuenta?' : '¿No tienes una cuenta?'}
-                />{' '}
-                <Link
-                  to={isSignup ? '/login' : '/signup'}
-                  className="fw-bold text-decoration-none hover-underline login-signup-link"
-                  aria-label={isSignup ? 'Iniciar sesión' : 'Crear una cuenta nueva'}
-                >
+                <div id="riot-id-help" className="form-text">
                   <BionicText
                     isActive={isBionicActive}
-                    text={isSignup ? 'Inicia sesión' : 'Crea una cuenta'}
+                    text="Incluye el # y la etiqueta de tu cuenta, por ejemplo Nombre#LAN."
                   />
-                </Link>
-              </p>
-            </div>
+                </div>
+                {error && (
+                  <div id="riot-id-error" className="text-danger small mt-2" role="alert">
+                    <BionicText isActive={isBionicActive} text={error} />
+                  </div>
+                )}
+              </div>
+
+              <div className="d-grid">
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-lg rounded-pill d-flex align-items-center justify-content-center gap-2"
+                >
+                  <span
+                    className="d-flex align-items-center justify-content-center"
+                    style={{ width: '20px', height: '20px' }}
+                    aria-hidden="true"
+                  >
+                    <UiIcon name="user" size={18} />
+                  </span>
+                  <BionicText isActive={isBionicActive} text="Continuar al perfil" />
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>

@@ -51,6 +51,11 @@
 .app-menu-line {
   width: 16px;
   height: 2px;
+  background-color: var(--color-dark-rich-blue);
+}
+
+[data-bs-theme="dark"] .app-menu-line {
+  background-color: var(--color-mist);
 }
 
 .app-hero-image-placeholder {

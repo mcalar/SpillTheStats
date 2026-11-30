@@ -85,9 +85,9 @@ export default function App() {
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menu"
         >
-          <span className={`d-block bg-dark transition-transform app-menu-line ${menuOpen ? "rotate-45 translate-y-1" : ""}`} style={{ width: "16px", height: "2px" }}></span>
-          <span className={`d-block bg-dark transition-opacity app-menu-line ${menuOpen ? "opacity-0" : ""}`} style={{ width: "16px", height: "2px" }}></span>
-          <span className={`d-block bg-dark transition-transform app-menu-line ${menuOpen ? "rotate-n45 translate-y-n1" : ""}`} style={{ width: "16px", height: "2px" }}></span>
+          <span className={`d-block transition-transform app-menu-line ${menuOpen ? "rotate-45 translate-y-1" : ""}`}></span>
+          <span className={`d-block transition-opacity app-menu-line ${menuOpen ? "opacity-0" : ""}`}></span>
+          <span className={`d-block transition-transform app-menu-line ${menuOpen ? "rotate-n45 translate-y-n1" : ""}`}></span>
         </button>
       </nav>
 
@@ -144,14 +144,14 @@ export default function App() {
                   isActive={isBionicActive}
                   className="text-center small text-md-base leading-relaxed d-block app-hero-description"
                   style={{ maxWidth: "500px" }}
-                  text="En nuestra página encontrarás los datos más recientes de League of Legends LAN, para buscar los mejores campeones y builds, counters, winrates y mucho más. Crea una cuenta para recomendaciones personalizadas con nuestro algoritmo personal de SpillTheStats."
+                  text="En nuestra página encontrarás los datos más recientes de League of Legends LAN, para buscar los mejores campeones y builds, counters, winrates y mucho más. Escribe tu Riot ID para consultar tu perfil y obtener recomendaciones personalizadas."
                 /> 
 
-                {/* Login Button */}
+                {/* Riot ID lookup */}
                 <div className="mt-4">
                   <Link to="/login" className="btn btn-primary btn-sm rounded-pill d-flex align-items-center gap-2 text-decoration-none">
                     <UiIcon name="user" size={18} />
-                    Iniciar sesión
+                    Consultar perfil
                   </Link>
                 </div>
               </div>
@@ -176,8 +176,8 @@ export default function App() {
           <Route path="/faq" element={<InfoPage title="FAQ" />} />
           <Route path="/about" element={<InfoPage title="Quiénes Somos" />} />
           <Route path="/privacy" element={<InfoPage title="Política de Privacidad" />} />
-          <Route path="/login" element={<LoginPage />} /> {/* Login page route */}
-          <Route path="/signup" element={<LoginPage mode="signup" />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<LoginPage />} />
         </Routes>
       </main>
 

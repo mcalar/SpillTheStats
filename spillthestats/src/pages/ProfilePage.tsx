@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BionicText } from "../components/BionicText";
 import { useBionicText } from "../hooks/useBionicText";
 import manolitoProfileImage from "../assets/manolito-pfp.jpg";
 import { champions } from "../data/champions";
 import { normalizeRiotId } from "../utils/riotId";
+import { parseRiotId } from "../../shared/riotId";
 
 const profileTags = ["Alto Daño", "Bajo Control", "Baja Visión"];
 
@@ -23,6 +24,12 @@ export default function ProfilePage({
 }: ProfilePageProps) {
   const { isBionicActive } = useBionicText();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const queryRiotId = parseRiotId(searchParams.get("riotId") ?? "");
+  const activeRiotId = queryRiotId
+    ? `${queryRiotId.gameName}#${queryRiotId.tagLine}`
+    : riotId;
+  const profileName = queryRiotId?.gameName ?? "ManolitoGamer";
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isEditingRiotId, setIsEditingRiotId] = useState(false);
   const [riotIdDraft, setRiotIdDraft] = useState(riotId);
@@ -40,13 +47,14 @@ export default function ProfilePage({
     }
 
     onRiotIdChange(normalizedRiotId);
+    navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`, { replace: true });
     setRiotIdDraft(normalizedRiotId);
     setRiotIdError("");
     setIsEditingRiotId(false);
   };
 
   const cancelRiotIdEdit = () => {
-    setRiotIdDraft(riotId);
+    setRiotIdDraft(activeRiotId);
     setRiotIdError("");
     setIsEditingRiotId(false);
   };
@@ -93,15 +101,15 @@ export default function ProfilePage({
           <img
             src={manolitoProfileImage}
             className="profile-avatar flex-shrink-0"
-            alt="Foto de perfil de ManolitoGamer"
+            alt=""
           />
 
           <div className="profile-info">
             <h1 className="profile-name mb-1">
-              <BionicText isActive={isBionicActive} text="ManolitoGamer" />
+              <BionicText isActive={isBionicActive} text={profileName} />
             </h1>
             <p className="text-sm profile-muted mb-0">
-              <BionicText isActive={isBionicActive} text={riotId} />
+              <BionicText isActive={isBionicActive} text={activeRiotId} />
             </p>
 
             {isEditingRiotId ? (
@@ -150,7 +158,7 @@ export default function ProfilePage({
                 className="btn btn-primary profile-riot-id-trigger"
                 type="button"
                 onClick={() => {
-                  setRiotIdDraft(riotId);
+                  setRiotIdDraft(activeRiotId);
                   setIsEditingRiotId(true);
                 }}
               >

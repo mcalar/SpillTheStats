@@ -1088,18 +1088,29 @@ footer a:not(.btn):hover {
   color: var(--color-mist);
 }
 
-[data-bs-theme="dark"] .login-card h2,
+[data-bs-theme="dark"] .login-card h1,
 [data-bs-theme="dark"] .login-card p,
 [data-bs-theme="dark"] .login-card a {
   color: var(--color-mist);
+}
+
+[data-bs-theme="dark"] .login-card .form-control {
+  background-color: var(--color-dark-rich-blue);
+  border-color: var(--color-lavender);
+  color: var(--color-mist);
+}
+
+[data-bs-theme="dark"] .login-card .form-control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 [data-bs-theme="dark"] .login-card .text-muted {
   color: var(--color-mist) !important;
 }
 
-[data-bs-theme="dark"] .login-card .login-signup-link {
-  color: var(--color-pearly-aqua) !important;
+[data-bs-theme="dark"] .login-card .form-text {
+  color: var(--color-mist);
 }
 
 /* ============================================
