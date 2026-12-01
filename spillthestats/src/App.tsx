@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, Routes, Route } from "react-router-dom";
 import { AccessibilityPanel, type PanelState } from "./components/AccessibilityPanel";
 import { BionicText } from "./components/BionicText";
@@ -14,12 +14,20 @@ import LoginPage from "./pages/LoginPage"; // Import the LoginPage component
 import ChampionPage from "./pages/ChampionPage";
 import InfoPage from "./pages/InfoPage";
 
+const LAST_RIOT_ID_KEY = "spillthestats:lastRiotId";
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accessibilityState, setAccessibilityState] = useState<PanelState>('minimized');
-  const [profileAnalysisComplete, setProfileAnalysisComplete] = useState(false);
-  const [riotId, setRiotId] = useState('MANOLITO777#LAN');
+  const [riotId, setRiotId] = useState(
+    () => window.localStorage.getItem(LAST_RIOT_ID_KEY) ?? 'MANOLITO777#LAN',
+  );
   const { isBionicActive } = useBionicText();
+
+  const handleRiotIdChange = useCallback((nextRiotId: string) => {
+    window.localStorage.setItem(LAST_RIOT_ID_KEY, nextRiotId);
+    setRiotId(nextRiotId);
+  }, []);
 
   const toggleAccessibility = () => {
     setAccessibilityState((prev: PanelState) => (prev === 'closed' ? 'minimized' : 'closed'));
@@ -162,13 +170,8 @@ export default function App() {
             path="/profile"
             element={
               <ProfilePage
-                analysisComplete={profileAnalysisComplete}
-                onAnalysisComplete={setProfileAnalysisComplete}
                 riotId={riotId}
-                onRiotIdChange={(nextRiotId) => {
-                  setRiotId(nextRiotId);
-                  setProfileAnalysisComplete(false);
-                }}
+                onRiotIdChange={handleRiotIdChange}
               />
             }
           />
