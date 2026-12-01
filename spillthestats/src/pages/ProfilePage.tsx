@@ -359,7 +359,9 @@ export default function ProfilePage({ riotId, onRiotIdChange }: ProfilePageProps
 
       {analysis ? (
         <>
-          <section className="card mb-4 profile-champions">
+          <section
+            className={`card mb-4 profile-champions${activeChampion ? " profile-champions-open" : ""}`}
+          >
             <h2 className="text-xl mb-4">
               <BionicText isActive={isBionicActive} text="Campeones Afines" />
             </h2>
