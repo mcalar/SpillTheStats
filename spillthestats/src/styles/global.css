@@ -681,6 +681,61 @@ label {
   gap: var(--space-6) var(--space-4);
 }
 
+.developer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.developer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  text-align: center;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.developer-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.developer-avatar {
+  display: block;
+  width: 120px;
+  aspect-ratio: 1;
+  border: var(--border-medium) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  object-fit: cover;
+}
+
+.developer-role {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-bs-theme="dark"][data-colorblind="none"] .developer-card,
+[data-bs-theme="dark"][data-colorblind="none"] .developer-role {
+  border-color: var(--color-lavender);
+}
+
+.developer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
 .profile-champions-open {
   position: relative;
   z-index: 1;
