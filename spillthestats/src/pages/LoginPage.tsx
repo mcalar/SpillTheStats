@@ -4,14 +4,16 @@ import { BionicText } from '../components/BionicText';
 import { UiIcon } from '../components/UiIcon';
 import { useBionicText } from '../hooks/useBionicText';
 import { parseRiotId } from '../../shared/riotId';
+import { analyze, AnalysisApiError } from '../api/analysisClient';
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [riotId, setRiotId] = useState('');
   const [error, setError] = useState('');
+  const [isCheckingRiotId, setIsCheckingRiotId] = useState(false);
   const { isBionicActive } = useBionicText();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsedRiotId = parseRiotId(riotId);
 
@@ -21,7 +23,34 @@ const LoginPage: React.FC = () => {
     }
 
     const normalizedRiotId = `${parsedRiotId.gameName}#${parsedRiotId.tagLine}`;
-    navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`);
+    setIsCheckingRiotId(true);
+    setError('');
+
+    try {
+      await analyze(normalizedRiotId);
+      navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`);
+    } catch (requestError) {
+      if (
+        requestError instanceof AnalysisApiError &&
+        requestError.code === 'NO_RANKED_GAMES'
+      ) {
+        navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`);
+        return;
+      }
+
+      if (
+        requestError instanceof AnalysisApiError &&
+        requestError.code === 'RIOT_ID_NOT_FOUND'
+      ) {
+        setError('No encontramos ese Riot ID. Revisa el nombre y la etiqueta.');
+      } else if (requestError instanceof Error) {
+        setError(requestError.message);
+      } else {
+        setError('No se pudo verificar el Riot ID. Inténtalo de nuevo.');
+      }
+    } finally {
+      setIsCheckingRiotId(false);
+    }
   };
 
   return (
@@ -72,6 +101,7 @@ const LoginPage: React.FC = () => {
                   }}
                   placeholder="Nombre#TAG"
                   autoComplete="off"
+                  disabled={isCheckingRiotId}
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? 'riot-id-help riot-id-error' : 'riot-id-help'}
                 />
@@ -92,6 +122,7 @@ const LoginPage: React.FC = () => {
                 <button
                   type="submit"
                   className="btn btn-primary btn-lg rounded-pill d-flex align-items-center justify-content-center gap-2"
+                  disabled={isCheckingRiotId}
                 >
                   <span
                     className="d-flex align-items-center justify-content-center"
@@ -100,7 +131,10 @@ const LoginPage: React.FC = () => {
                   >
                     <UiIcon name="user" size={18} />
                   </span>
-                  <BionicText isActive={isBionicActive} text="Continuar al perfil" />
+                  <BionicText
+                    isActive={isBionicActive}
+                    text={isCheckingRiotId ? 'Verificando Riot ID...' : 'Continuar al perfil'}
+                  />
                 </button>
               </div>
             </form>

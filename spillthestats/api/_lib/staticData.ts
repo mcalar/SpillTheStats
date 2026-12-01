@@ -1,7 +1,7 @@
-import championsJson from '../_data/champions.json';
-import itemsJson from '../_data/items.json';
-import metaJson from '../_data/meta.json';
-import runesJson from '../_data/runes.json';
+import championsJson from '../_data/champions.json' with { type: 'json' };
+import itemsJson from '../_data/items.json' with { type: 'json' };
+import metaJson from '../_data/meta.json' with { type: 'json' };
+import runesJson from '../_data/runes.json' with { type: 'json' };
 import type { StaticChampion, StaticItem, StaticMeta, StaticRune } from './types.js';
 
 const champions = championsJson as StaticChampion[];
