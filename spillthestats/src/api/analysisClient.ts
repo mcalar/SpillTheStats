@@ -53,11 +53,15 @@ async function requestAnalysis(
 ): Promise<AnalysisResponse> {
   const response = await fetch(url, init);
   let payload: unknown;
+  const responseText = await response.text();
 
   try {
-    payload = await response.json();
+    payload = JSON.parse(responseText) as unknown;
   } catch {
-    throw new Error("The analysis service returned an invalid response.");
+    const contentType = response.headers.get("content-type") ?? "unknown content type";
+    throw new Error(
+      `The analysis endpoint returned HTTP ${response.status} (${contentType}); expected JSON.`,
+    );
   }
 
   if (!response.ok) {

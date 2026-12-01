@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { AnalysisResponse } from "../shared/analysis.types.js";
@@ -105,6 +107,24 @@ test("analysis errors preserve cooldown details for the UI", async () => {
       assert.equal(error.retryAfterSeconds, 12);
       return true;
     });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("non-JSON responses expose the HTTP status and content type", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response("<!doctype html>", {
+      status: 404,
+      headers: { "content-type": "text/html" },
+    });
+
+  try {
+    await assert.rejects(
+      getSaved("Player#LAN"),
+      /HTTP 404 \(text\/html\); expected JSON/,
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }
