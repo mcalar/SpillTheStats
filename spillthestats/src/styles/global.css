@@ -681,6 +681,11 @@ label {
   gap: var(--space-6) var(--space-4);
 }
 
+.profile-champions-open {
+  position: relative;
+  z-index: 1;
+}
+
 .profile-champion {
   position: relative;
   display: flex;
