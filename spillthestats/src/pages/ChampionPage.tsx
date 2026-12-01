@@ -1,8 +1,17 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import type { RecommendedChampion } from "../../shared/analysis.types";
 import { BionicText } from "../components/BionicText";
 import { useBionicText } from "../hooks/useBionicText";
-import { champions } from "../data/champions";
+import { getSaved } from "../api/analysisClient";
+import { translateAnalysisLabel } from "../utils/analysisLabels";
+
+const LAST_RIOT_ID_KEY = "spillthestats:lastRiotId";
+
+interface ChampionRouteState {
+  champion?: RecommendedChampion;
+  riotId?: string;
+}
 
 interface RecommendationImageProps {
   src: string;
@@ -11,7 +20,8 @@ interface RecommendationImageProps {
 
 function RecommendationImage({ src, kind }: RecommendationImageProps) {
   const [unavailable, setUnavailable] = useState(false);
-  const imageClassName = kind === "rune" ? "champion-rune-image" : "champion-item-image";
+  const imageClassName =
+    kind === "rune" ? "champion-rune-image" : "champion-item-image";
 
   if (unavailable) {
     return (
@@ -32,10 +42,79 @@ function RecommendationImage({ src, kind }: RecommendationImageProps) {
   );
 }
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : "No se pudo cargar el campeón recomendado.";
+}
+
 export default function ChampionPage() {
   const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
+  const routeState = location.state as ChampionRouteState | null;
+  const routeChampion = routeState?.champion;
+  const stateChampion =
+    routeChampion && routeChampion.id.toLowerCase() === slug?.toLowerCase()
+      ? routeChampion
+      : null;
+  const riotId =
+    routeState?.riotId ?? window.localStorage.getItem(LAST_RIOT_ID_KEY);
   const { isBionicActive } = useBionicText();
-  const champion = champions.find((candidate) => candidate.slug === slug);
+  const [savedLookup, setSavedLookup] = useState<{
+    slug: string;
+    champion: RecommendedChampion | null;
+    errorMessage: string;
+  } | null>(null);
+  const currentLookup = savedLookup?.slug === slug ? savedLookup : null;
+  const champion = stateChampion ?? currentLookup?.champion ?? null;
+  const isLoading = !stateChampion && Boolean(riotId) && currentLookup === null;
+  const errorMessage = currentLookup?.errorMessage ?? "";
+
+  useEffect(() => {
+    let isCurrent = true;
+    if (stateChampion || !riotId || !slug) return;
+
+    void getSaved(riotId)
+      .then((savedAnalysis) => {
+        if (!isCurrent) return;
+        const savedChampion = savedAnalysis?.recommendations.find(
+          (recommendation) => recommendation.id.toLowerCase() === slug.toLowerCase(),
+        );
+        setSavedLookup({
+          slug,
+          champion: savedChampion ?? null,
+          errorMessage: "",
+        });
+      })
+      .catch((error: unknown) => {
+        if (!isCurrent) return;
+        setSavedLookup({
+          slug,
+          champion: null,
+          errorMessage: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [riotId, slug, stateChampion]);
+
+  const profileUrl = riotId
+    ? `/profile?riotId=${encodeURIComponent(riotId)}`
+    : "/profile";
+
+  if (isLoading) {
+    return (
+      <div className="container py-5 champion-page-main">
+        <section className="card champion-not-found" role="status" aria-busy="true">
+          <p className="mb-0">
+            <BionicText isActive={isBionicActive} text="Cargando campeón..." />
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   if (!champion) {
     return (
@@ -44,7 +123,15 @@ export default function ChampionPage() {
           <h1 className="text-xl mb-3">
             <BionicText isActive={isBionicActive} text="No encontramos ese campeón" />
           </h1>
-          <Link to="/profile" className="btn btn-primary rounded-pill align-self-start">
+          {errorMessage && (
+            <p className="alert alert-danger" role="alert">
+              <BionicText isActive={isBionicActive} text={errorMessage} />
+            </p>
+          )}
+          <Link
+            to={profileUrl}
+            className="btn btn-primary rounded-pill align-self-start"
+          >
             <BionicText isActive={isBionicActive} text="Volver al perfil" />
           </Link>
         </section>
@@ -54,14 +141,17 @@ export default function ChampionPage() {
 
   return (
     <div className="container py-5 champion-page-main">
-      <Link to="/profile" className="btn btn-outline-secondary rounded-pill champion-back-link">
+      <Link
+        to={profileUrl}
+        className="btn btn-outline-secondary rounded-pill champion-back-link"
+      >
         <BionicText isActive={isBionicActive} text="Volver al perfil" />
       </Link>
 
       <section className="card champion-overview" aria-labelledby="champion-title">
         <img
           className="champion-profile-image"
-          src={champion.image}
+          src={champion.splashUrl || champion.imageUrl}
           alt={`Retrato de ${champion.name}`}
         />
         <div className="champion-overview-content">
@@ -71,10 +161,16 @@ export default function ChampionPage() {
           <p className="champion-page-description">
             <BionicText isActive={isBionicActive} text={champion.description} />
           </p>
-          <div className="champion-page-tags" aria-label={`Etiquetas de ${champion.name}`}>
+          <div
+            className="champion-page-tags"
+            aria-label={`Etiquetas de ${champion.name}`}
+          >
             {champion.tags.map((tag) => (
-              <span className="profile-tag" key={tag}>
-                <BionicText isActive={isBionicActive} text={tag} />
+              <span className="profile-tag" key={tag.key}>
+                <BionicText
+                  isActive={isBionicActive}
+                  text={translateAnalysisLabel(tag.key, tag.label)}
+                />
               </span>
             ))}
           </div>
@@ -87,8 +183,8 @@ export default function ChampionPage() {
         </h2>
         <div className="champion-recommendation-list">
           {champion.runes.map((rune) => (
-            <figure className="champion-recommendation" key={rune.name}>
-              <RecommendationImage src={rune.image} kind="rune" />
+            <figure className="champion-recommendation" key={rune.id}>
+              <RecommendationImage src={rune.imageUrl} kind="rune" />
               <figcaption>
                 <BionicText isActive={isBionicActive} text={rune.name} />
               </figcaption>
@@ -97,21 +193,26 @@ export default function ChampionPage() {
         </div>
       </section>
 
-      <section className="card champion-build-section" aria-labelledby="recommended-items">
-        <h2 className="text-xl mb-4" id="recommended-items">
-          <BionicText isActive={isBionicActive} text="Ítems recomendados" />
-        </h2>
-        <div className="champion-recommendation-list">
-          {champion.items.map((recommendedItem) => (
-            <figure className="champion-recommendation" key={recommendedItem.name}>
-              <RecommendationImage src={recommendedItem.image} kind="item" />
-              <figcaption>
-                <BionicText isActive={isBionicActive} text={recommendedItem.name} />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      {champion.items.length > 0 && (
+        <section
+          className="card champion-build-section"
+          aria-labelledby="recommended-items"
+        >
+          <h2 className="text-xl mb-4" id="recommended-items">
+            <BionicText isActive={isBionicActive} text="Ítems recomendados" />
+          </h2>
+          <div className="champion-recommendation-list">
+            {champion.items.map((recommendedItem) => (
+              <figure className="champion-recommendation" key={recommendedItem.id}>
+                <RecommendationImage src={recommendedItem.imageUrl} kind="item" />
+                <figcaption>
+                  <BionicText isActive={isBionicActive} text={recommendedItem.name} />
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

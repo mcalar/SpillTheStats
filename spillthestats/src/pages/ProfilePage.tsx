@@ -1,27 +1,57 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import type {
+  AnalysisResponse,
+  ErrorCode,
+  RecommendedChampion,
+} from "../../shared/analysis.types";
 import { BionicText } from "../components/BionicText";
 import { useBionicText } from "../hooks/useBionicText";
 import manolitoProfileImage from "../assets/manolito-pfp.jpg";
-import { champions } from "../data/champions";
-import { normalizeRiotId } from "../utils/riotId";
+import { analyze, AnalysisApiError, getSaved } from "../api/analysisClient";
 import { parseRiotId } from "../../shared/riotId";
+import { translateAnalysisLabel } from "../utils/analysisLabels";
+import { normalizeRiotId } from "../utils/riotId";
 
-const profileTags = ["Alto Daño", "Bajo Control", "Baja Visión"];
+const loadingTips = [
+  "Estamos revisando tus partidas clasificatorias.",
+  "Estamos calculando tus etiquetas de estilo de juego.",
+  "Estamos buscando campeones que encajen contigo.",
+];
+
+const apiErrorMessages: Record<ErrorCode, string> = {
+  INVALID_RIOT_ID: "Ingresa un Riot ID válido en el formato Nombre#ETIQUETA.",
+  RIOT_ID_NOT_FOUND: "No encontramos ese Riot ID. Revisa el nombre y la etiqueta.",
+  NO_RANKED_GAMES: "No encontramos partidas clasificatorias Solo/Dúo elegibles.",
+  NOT_ANALYZED: "Todavía no hay un análisis guardado para este Riot ID.",
+  COOLDOWN: "Espera antes de volver a realizar el análisis.",
+  RIOT_RATE_LIMIT: "Riot está recibiendo demasiadas solicitudes. Inténtalo pronto.",
+  RIOT_KEY_INVALID: "El servicio de Riot no está disponible temporalmente.",
+  RIOT_UNAVAILABLE: "El servicio de Riot no está disponible temporalmente.",
+  METHOD_NOT_ALLOWED: "No se pudo completar la solicitud.",
+  INTERNAL: "Ocurrió un error inesperado. Inténtalo de nuevo más tarde.",
+};
 
 interface ProfilePageProps {
-  analysisComplete: boolean;
-  onAnalysisComplete: (complete: boolean) => void;
   riotId: string;
   onRiotIdChange: (riotId: string) => void;
 }
 
-export default function ProfilePage({
-  analysisComplete,
-  onAnalysisComplete,
-  riotId,
-  onRiotIdChange,
-}: ProfilePageProps) {
+function getErrorMessage(error: unknown): string {
+  if (error instanceof AnalysisApiError) {
+    return apiErrorMessages[error.code] ?? error.message;
+  }
+  if (error instanceof Error) return error.message;
+  return "Ocurrió un error inesperado. Inténtalo de nuevo más tarde.";
+}
+
+function getCooldownUntil(result: AnalysisResponse | null): number {
+  if (!result) return 0;
+  const timestamp = Date.parse(result.meta.nextAllowedAt);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+export default function ProfilePage({ riotId, onRiotIdChange }: ProfilePageProps) {
   const { isBionicActive } = useBionicText();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -29,14 +59,102 @@ export default function ProfilePage({
   const activeRiotId = queryRiotId
     ? `${queryRiotId.gameName}#${queryRiotId.tagLine}`
     : riotId;
-  const profileName = queryRiotId?.gameName ?? "ManolitoGamer";
+  const activeGameName = parseRiotId(activeRiotId)?.gameName ?? "Perfil de jugador";
+
+  const [savedLookup, setSavedLookup] = useState<{
+    riotId: string;
+    result: AnalysisResponse | null;
+  } | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<{
+    riotId: string;
+    result: AnalysisResponse;
+  } | null>(null);
+  const [apiError, setApiError] = useState<{
+    riotId: string;
+    message: string;
+  } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [loadingTipIndex, setLoadingTipIndex] = useState(0);
   const [isEditingRiotId, setIsEditingRiotId] = useState(false);
-  const [riotIdDraft, setRiotIdDraft] = useState(riotId);
+  const [riotIdDraft, setRiotIdDraft] = useState(activeRiotId);
   const [riotIdError, setRiotIdError] = useState("");
+  const [retryCooldown, setRetryCooldown] = useState<{
+    riotId: string;
+    until: number;
+  } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [hoveredChampion, setHoveredChampion] = useState<string | null>(null);
   const [focusedChampion, setFocusedChampion] = useState<string | null>(null);
   const activeChampion = hoveredChampion ?? focusedChampion;
+
+  const analysis =
+    analysisResult?.riotId === activeRiotId
+      ? analysisResult.result
+      : savedLookup?.riotId === activeRiotId
+        ? savedLookup.result
+        : null;
+  const isLoadingSaved =
+    Boolean(activeRiotId) &&
+    savedLookup?.riotId !== activeRiotId &&
+    analysisResult?.riotId !== activeRiotId;
+  const errorMessage =
+    apiError?.riotId === activeRiotId ? apiError.message : "";
+
+  useEffect(() => {
+    let isCurrent = true;
+    if (!activeRiotId) return;
+
+    onRiotIdChange(activeRiotId);
+    void getSaved(activeRiotId)
+      .then((savedAnalysis) => {
+        if (!isCurrent) return;
+        setSavedLookup({ riotId: activeRiotId, result: savedAnalysis });
+        setApiError(null);
+        if (savedAnalysis) {
+          setRetryCooldown({
+            riotId: activeRiotId,
+            until: getCooldownUntil(savedAnalysis),
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!isCurrent) return;
+        setSavedLookup({ riotId: activeRiotId, result: null });
+        setApiError({
+          riotId: activeRiotId,
+          message: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [activeRiotId, onRiotIdChange]);
+
+  useEffect(() => {
+    if (!isAnalyzing) return;
+
+    const intervalId = window.setInterval(() => {
+      setLoadingTipIndex((current) => (current + 1) % loadingTips.length);
+    }, 5000);
+    return () => window.clearInterval(intervalId);
+  }, [isAnalyzing]);
+
+  const cooldownUntil = Math.max(
+    getCooldownUntil(analysis),
+    retryCooldown?.riotId === activeRiotId ? retryCooldown.until : 0,
+  );
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+
+    const intervalId = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [cooldownUntil]);
+
+  const cooldownSecondsRemaining = Math.max(
+    0,
+    Math.ceil((cooldownUntil - now) / 1000),
+  );
 
   const saveRiotId = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +165,9 @@ export default function ProfilePage({
     }
 
     onRiotIdChange(normalizedRiotId);
-    navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`, { replace: true });
+    navigate(`/profile?riotId=${encodeURIComponent(normalizedRiotId)}`, {
+      replace: true,
+    });
     setRiotIdDraft(normalizedRiotId);
     setRiotIdError("");
     setIsEditingRiotId(false);
@@ -59,16 +179,43 @@ export default function ProfilePage({
     setIsEditingRiotId(false);
   };
 
-  useEffect(() => {
-    if (!isAnalyzing) return;
+  const runAnalysis = async (remake: boolean) => {
+    if (!parseRiotId(activeRiotId)) {
+      setApiError({
+        riotId: activeRiotId,
+        message: apiErrorMessages.INVALID_RIOT_ID,
+      });
+      return;
+    }
 
-    const timeoutId = window.setTimeout(() => {
+    setLoadingTipIndex(0);
+    setIsAnalyzing(true);
+    setApiError(null);
+    try {
+      const result = await analyze(activeRiotId, remake);
+      setAnalysisResult({ riotId: activeRiotId, result });
+      setRetryCooldown({
+        riotId: activeRiotId,
+        until: getCooldownUntil(result),
+      });
+    } catch (error) {
+      setApiError({
+        riotId: activeRiotId,
+        message: getErrorMessage(error),
+      });
+      if (
+        error instanceof AnalysisApiError &&
+        error.code === "COOLDOWN" &&
+        error.retryAfterSeconds !== undefined
+      ) {
+        const until = Date.now() + error.retryAfterSeconds * 1000;
+        setRetryCooldown({ riotId: activeRiotId, until });
+        setNow(Date.now());
+      }
+    } finally {
       setIsAnalyzing(false);
-      onAnalysisComplete(true);
-    }, 3000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [isAnalyzing, onAnalysisComplete]);
+    }
+  };
 
   if (isAnalyzing) {
     return (
@@ -84,10 +231,7 @@ export default function ProfilePage({
             <BionicText isActive={isBionicActive} text="Analizando tu perfil" />
           </h1>
           <p className="mb-0">
-            <BionicText
-              isActive={isBionicActive}
-              text="Estamos buscando los campeones y las etiquetas que mejor se adaptan a ti."
-            />
+            <BionicText isActive={isBionicActive} text={loadingTips[loadingTipIndex]} />
           </p>
         </section>
       </div>
@@ -99,17 +243,23 @@ export default function ProfilePage({
       <section className="card mb-4 profile-summary" aria-label="Perfil">
         <div className="profile-summary-layout">
           <img
-            src={manolitoProfileImage}
+            src={analysis?.profile.profileIconUrl ?? manolitoProfileImage}
             className="profile-avatar flex-shrink-0"
             alt=""
           />
 
           <div className="profile-info">
             <h1 className="profile-name mb-1">
-              <BionicText isActive={isBionicActive} text={profileName} />
+              <BionicText
+                isActive={isBionicActive}
+                text={analysis?.profile.gameName ?? activeGameName}
+              />
             </h1>
             <p className="text-sm profile-muted mb-0">
-              <BionicText isActive={isBionicActive} text={activeRiotId} />
+              <BionicText
+                isActive={isBionicActive}
+                text={analysis?.profile.riotId ?? activeRiotId}
+              />
             </p>
 
             {isEditingRiotId ? (
@@ -127,7 +277,9 @@ export default function ProfilePage({
                     maxLength={22}
                     value={riotIdDraft}
                     aria-invalid={riotIdError ? true : undefined}
-                    aria-describedby={riotIdError ? "profile-riot-id-error" : "profile-riot-id-hint"}
+                    aria-describedby={
+                      riotIdError ? "profile-riot-id-error" : "profile-riot-id-hint"
+                    }
                     onChange={(event) => {
                       setRiotIdDraft(event.target.value);
                       setRiotIdError("");
@@ -136,12 +288,20 @@ export default function ProfilePage({
                   <button className="btn btn-primary" type="submit">
                     <BionicText isActive={isBionicActive} text="Guardar" />
                   </button>
-                  <button className="btn btn-outline-secondary" type="button" onClick={cancelRiotIdEdit}>
+                  <button
+                    className="btn btn-outline-secondary"
+                    type="button"
+                    onClick={cancelRiotIdEdit}
+                  >
                     <BionicText isActive={isBionicActive} text="Cancelar" />
                   </button>
                 </div>
                 {riotIdError ? (
-                  <p className="profile-riot-id-message" id="profile-riot-id-error" role="alert">
+                  <p
+                    className="profile-riot-id-message"
+                    id="profile-riot-id-error"
+                    role="alert"
+                  >
                     <BionicText isActive={isBionicActive} text={riotIdError} />
                   </p>
                 ) : (
@@ -168,57 +328,86 @@ export default function ProfilePage({
           </div>
         </div>
 
-        {analysisComplete && (
+        {analysis && analysis.playstyle.tags.length > 0 && (
           <div className="profile-tags" aria-label="Etiquetas del perfil">
-            {profileTags.map((tag) => (
-              <span className="profile-tag" key={tag}>
-                <BionicText isActive={isBionicActive} text={tag} />
+            {analysis.playstyle.tags.map((tag) => (
+              <span className="profile-tag" key={tag.key}>
+                <BionicText
+                  isActive={isBionicActive}
+                  text={translateAnalysisLabel(tag.key, tag.label)}
+                />
               </span>
             ))}
           </div>
         )}
       </section>
 
-      {analysisComplete ? (
+      {errorMessage && (
+        <div className="alert alert-danger" role="alert">
+          <BionicText isActive={isBionicActive} text={errorMessage} />
+        </div>
+      )}
+
+      {analysis?.warning.inconclusive && analysis.warning.message && (
+        <div className="alert alert-warning" role="status">
+          <BionicText
+            isActive={isBionicActive}
+            text={analysis.warning.message}
+          />
+        </div>
+      )}
+
+      {analysis ? (
         <>
           <section className="card mb-4 profile-champions">
             <h2 className="text-xl mb-4">
               <BionicText isActive={isBionicActive} text="Campeones Afines" />
             </h2>
             <div className="profile-champion-grid">
-              {champions.map((champion) => (
+              {analysis.recommendations.map((champion: RecommendedChampion) => (
                 <div
-                  className={`profile-champion${activeChampion === champion.name ? " profile-champion-open" : ""}`}
-                  key={champion.name}
-                  data-champion={champion.slug}
-                  onMouseEnter={() => setHoveredChampion(champion.name)}
+                  className={`profile-champion${activeChampion === champion.id ? " profile-champion-open" : ""}`}
+                  key={champion.id}
+                  data-champion={champion.id.toLowerCase()}
+                  onMouseEnter={() => setHoveredChampion(champion.id)}
                   onMouseLeave={() => setHoveredChampion(null)}
                 >
                   <button
                     className="profile-champion-trigger"
-                    id={`champion-trigger-${champion.name}`}
+                    id={`champion-trigger-${champion.id}`}
                     type="button"
-                    aria-expanded={activeChampion === champion.name}
-                    aria-controls={activeChampion === champion.name ? `champion-details-${champion.name}` : undefined}
-                    onFocus={() => setFocusedChampion(champion.name)}
+                    aria-expanded={activeChampion === champion.id}
+                    aria-controls={
+                      activeChampion === champion.id
+                        ? `champion-details-${champion.id}`
+                        : undefined
+                    }
+                    onFocus={() => setFocusedChampion(champion.id)}
                     onBlur={() => setFocusedChampion(null)}
-                    onClick={() => navigate(`/champion/${champion.slug}`)}
+                    onClick={() =>
+                      navigate(`/champion/${champion.id.toLowerCase()}`, {
+                        state: {
+                          champion,
+                          riotId: analysis.profile.riotId,
+                        },
+                      })
+                    }
                   >
                     <img
                       className="profile-champion-image"
-                      src={champion.image}
+                      src={champion.imageUrl}
                       alt=""
                     />
                     <span className="profile-champion-name">
                       <BionicText isActive={isBionicActive} text={champion.name} />
                     </span>
                   </button>
-                  {activeChampion === champion.name && (
+                  {activeChampion === champion.id && (
                     <div
                       className="profile-champion-details"
-                      id={`champion-details-${champion.name}`}
+                      id={`champion-details-${champion.id}`}
                       role="region"
-                      aria-labelledby={`champion-trigger-${champion.name}`}
+                      aria-labelledby={`champion-trigger-${champion.id}`}
                     >
                       <h3 className="profile-champion-details-name">
                         <BionicText isActive={isBionicActive} text={champion.name} />
@@ -228,8 +417,11 @@ export default function ProfilePage({
                       </p>
                       <div className="profile-champion-tags">
                         {champion.tags.map((tag) => (
-                          <span className="profile-champion-tag" key={tag}>
-                            <BionicText isActive={isBionicActive} text={tag} />
+                          <span className="profile-champion-tag" key={tag.key}>
+                            <BionicText
+                              isActive={isBionicActive}
+                              text={translateAnalysisLabel(tag.key, tag.label)}
+                            />
                           </span>
                         ))}
                       </div>
@@ -245,9 +437,17 @@ export default function ProfilePage({
           <button
             className="btn btn-primary rounded-pill profile-recalculate"
             type="button"
-            onClick={() => setIsAnalyzing(true)}
+            disabled={isLoadingSaved || cooldownSecondsRemaining > 0}
+            onClick={() => void runAnalysis(true)}
           >
-            <BionicText isActive={isBionicActive} text="Recalcular recomendaciones" />
+            <BionicText
+              isActive={isBionicActive}
+              text={
+                cooldownSecondsRemaining > 0
+                  ? `Recalcular en ${cooldownSecondsRemaining}s`
+                  : "Recalcular recomendaciones"
+              }
+            />
           </button>
         </>
       ) : (
@@ -261,9 +461,13 @@ export default function ProfilePage({
           <button
             className="btn btn-primary rounded-pill"
             type="button"
-            onClick={() => setIsAnalyzing(true)}
+            disabled={isLoadingSaved}
+            onClick={() => void runAnalysis(false)}
           >
-            <BionicText isActive={isBionicActive} text="Realizar análisis" />
+            <BionicText
+              isActive={isBionicActive}
+              text={isLoadingSaved ? "Buscando análisis guardado..." : "Realizar análisis"}
+            />
           </button>
         </section>
       )}
